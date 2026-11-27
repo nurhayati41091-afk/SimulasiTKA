@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uji Coba TKA - UPT SD Negeri Gadon</title>
+<style>
+@font-face{font-family:"Arial Nova Cond";src:local("Arial Nova Cond"),local("Arial Nova Cond Light")}
+:root{--navy:#173b63;--blue:#2563a6;--pink:#f7b6c8;--yellow:#ffe08a;--green:#b8e4c5;--light:#f4f7fb;--line:#d9e1ea;--ink:#202b38}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f8;color:var(--ink);font-family:Arial,"Arial Nova Cond",sans-serif}
+button,input{font:inherit}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+#login{align-items:center;justify-content:center;padding:28px}
+.login-card{width:min(760px,100%);background:white;border-radius:18px;padding:38px 44px;box-shadow:0 12px 35px #173b6320;position:relative}
+.heading{text-align:center;font-family:"Arial Nova Cond",Arial,sans-serif;color:#173b63;line-height:1.35;margin-bottom:30px}
+.heading .main{font-size:clamp(22px,3vw,30px);font-weight:bold}
+.heading .school{font-size:clamp(20px,2.5vw,26px);font-weight:bold}
+.heading .year{font-size:22px;font-weight:bold;margin-top:4px}
+.field{margin:16px 0}
+.field label{display:block;font-weight:700;margin-bottom:7px}
+.field input{width:100%;padding:13px 14px;border:1px solid #bac8d7;border-radius:8px;font-size:16px;outline:none}
+.field input:focus{border-color:#2563a6;box-shadow:0 0 0 3px #2563a620}
+.primary,.secondary,.soft{border:0;border-radius:8px;padding:12px 22px;cursor:pointer;font-weight:700}
+.primary{background:var(--navy);color:white}
+.primary:hover{background:#245584}
+.secondary{background:#e7edf4;color:#20364d}
+.soft{background:#fff1c9;color:#684b00}
+.login-submit{width:100%;margin-top:12px;font-size:16px}
+.error{display:none;background:#fff0f0;color:#b42318;border:1px solid #f4b8b8;border-radius:8px;padding:11px;margin-top:12px}
+.credit{position:absolute;right:22px;bottom:15px;font-size:12px;color:#637184}
+#instructions{align-items:center;justify-content:center;padding:22px}
+.modal{width:min(680px,100%);background:white;border-radius:16px;padding:28px 32px;box-shadow:0 12px 35px #173b6320}
+.modal h2{text-align:center;color:var(--navy);margin-top:0}
+.identity-summary{background:#f2f6fa;border-radius:9px;padding:12px 16px;margin:18px 0;line-height:1.8}
+.instructions-list{line-height:1.8;padding-left:24px}
+.modal-footer{display:flex;justify-content:flex-end;margin-top:24px}
+#exam{display:block;padding:18px;max-width:1250px;margin:auto;width:100%}
+.exam-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white;border-radius:12px;padding:13px 18px;box-shadow:0 3px 12px #173b6310}
+.exam-title{font-weight:bold;color:var(--navy)}
+.timer{font-weight:bold;color:#a33b36;background:#fff0ef;padding:8px 13px;border-radius:8px}
+.progress-label{font-size:13px;color:#59697a}
+.number-panel{display:flex;flex-wrap:wrap;gap:8px;background:white;padding:13px;border-radius:12px;margin:14px 0}
+.num{width:42px;height:38px;border:1px solid #cbd5e1;background:#f5f7fa;border-radius:7px;cursor:pointer;font-weight:bold;color:#334155}
+.num.answered{background:var(--pink);border-color:#e58ba5}
+.num.current{background:#b8d8fa;border:2px solid #2563a6}
+.num.doubt{background:var(--yellow);border-color:#d5a928}
+.num.current.answered{background:var(--pink);border:2px solid #2563a6}
+.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:#526173;margin:0 2px 13px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:3px;border:1px solid #aab5c2;display:inline-block}
+.dot.pink{background:var(--pink)}.dot.blue{background:#b8d8fa}.dot.yellow{background:var(--yellow)}.dot.gray{background:#f5f7fa}
+.question-card{background:white;border-radius:13px;padding:24px 26px;min-height:390px;box-shadow:0 3px 12px #173b6310}
+.q-meta{font-size:13px;color:#65758a;margin-bottom:12px}
+.stimulus{font:11pt Arial,sans-serif;line-height:1.55;white-space:pre-line;margin:0 0 15px}
+.stimulus strong{display:block;margin-bottom:5px}
+.source{font:italic 8pt Arial,sans-serif;color:#5c6673;margin-top:8px}
+.source a{color:#0875cc}
+.prompt,.instruction,.option-text,.category-table{font:11pt Arial,sans-serif;line-height:1.5}
+.prompt{font-weight:bold;margin:14px 0 8px}
+.instruction{margin:0 0 12px;color:#4b5968}
+.options{display:grid;gap:9px;margin-top:12px}
+.option{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border:1px solid #d6dee8;border-radius:9px;cursor:pointer;transition:.15s}
+.option:hover{background:#f7faff;border-color:#8eabc9}
+.option.selected{background:#e7f1ff;border-color:#4c84c2}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.choice-mark{width:25px;height:25px;flex:0 0 25px;border:2px solid #718096;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;margin-top:0}
+.single .choice-mark{border-radius:50%;font-size:12px}
+.single .selected .choice-mark{background:#2563a6;border-color:#2563a6}
+.multi .choice-mark{border-radius:5px}
+.multi .selected .choice-mark{background:#2563a6;border-color:#2563a6}
+.multi .selected .choice-mark:after{content:"✓";font-size:17px}
+.category-table{width:100%;border-collapse:collapse;margin-top:12px}
+.category-table th,.category-table td{border:1px solid #cbd5e1;padding:10px;text-align:center}
+.category-table th{background:#edf3f9}
+.category-table th:first-child,.category-table td:first-child{text-align:left}
+.category-table td:first-child{width:70%}
+.category-table input{width:18px;height:18px;accent-color:#2563a6;cursor:pointer}
+.bottom-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 25px}
+.bottom-right{display:flex;gap:10px}
+#finish{align-items:center;justify-content:center;padding:24px}
+.finish-card{width:min(650px,100%);background:white;border-radius:18px;padding:40px;text-align:center;box-shadow:0 12px 35px #173b6320}
+.finish-card h1{color:#1c7042;margin-top:0}
+.score{font-size:48px;font-weight:bold;color:var(--navy);margin:18px}
+.finish-note{color:#586779;line-height:1.6}
+@media(max-width:650px){.login-card{padding:27px 22px 50px}.modal{padding:22px 18px}.question-card{padding:18px 15px}.category-table td:first-child{width:58%}.category-table th,.category-table td{padding:7px 5px;font-size:13px}.num{width:37px}.bottom-actions{flex-wrap:wrap}.bottom-actions>button{flex:1}}
+</style>
+</head>
+<body>
+<section id="login" class="screen active">
+ <div class="login-card">
+  <div class="heading">
+   <div class="main">UJI COBA TES KEMAMPUAN AKADEMIK (TKA)</div>
+   <div class="school">UPT SD NEGERI GADON</div>
+   <div class="year">TAHUN 2027</div>
+  </div>
+  <form id="loginForm">
+   <div class="field"><label for="studentName">Nama</label><input id="studentName" required autocomplete="name" placeholder="Masukkan nama lengkap"></div>
+   <div class="field"><label for="nisn">NISN</label><input id="nisn" required inputmode="numeric" placeholder="Masukkan NISN"></div>
+   <div class="field"><label for="token">Token</label><input id="token" required autocomplete="off" placeholder="Masukkan token ujian"></div>
+   <button class="primary login-submit" type="submit">Masuk</button>
+   <div id="loginError" class="error" role="alert">Maaf, token yang anda masukkan salah. Silakan ulangi kembali.</div>
+  </form>
+  <div class="credit">Dibuat oleh : Nurhayati</div>
+ </div>
+</section>
+<section id="instructions" class="screen">
+ <div class="modal">
+  <h2>Konfirmasi Identitas & Petunjuk</h2>
+  <div id="identitySummary" class="identity-summary"></div>
+  <ol class="instructions-list" type="a">
+   <li>Soal terdiri dari 10 butir dengan waktu mengerjakan 60 menit.</li>
+   <li>Periksa kembali jawaban Anda. Pastikan anda menjawab dengan benar.</li>
+  </ol>
+  <h3 style="text-align:center;color:#173b63">Selamat mengerjakan!</h3>
+  <div class="modal-footer"><button id="startExam" class="primary">Saya Mengerti, Saya Siap Mengerjakan</button></div>
+ </div>
+</section>
+<section id="exam" class="screen">
+ <div class="exam-top">
+  <div><div class="exam-title">UJI COBA TKA – UPT SD NEGERI GADON</div><div class="progress-label" id="progressText">Soal 1 dari 10</div></div>
+  <div class="timer" id="timer">Sisa waktu 60:00</div>
+ </div>
+ <div class="number-panel" id="numberPanel" aria-label="Navigasi soal"></div>
+ <div class="legend">
+  <span><i class="dot blue"></i> Sedang dibuka</span>
+  <span><i class="dot pink"></i> Sudah dijawab</span>
+  <span><i class="dot yellow"></i> Ragu-ragu</span>
+  <span><i class="dot gray"></i> Belum dijawab</span>
+ </div>
+ <main class="question-card" id="questionCard"></main>
+ <div class="bottom-actions">
+  <button id="skipBtn" class="secondary">Lewati</button>
+  <div class="bottom-right">
+   <button id="doubtBtn" class="soft">Ragu-ragu</button>
+   <button id="finishBtn" class="primary" style="display:none">Selesai</button>
+  </div>
+ </div>
+</section>
+<section id="finish" class="screen">
+ <div class="finish-card">
+  <h1>Selamat!</h1>
+  <p>Anda telah menyelesaikan Uji Coba Tes Kemampuan Akademik (TKA). Nilai yang anda dapatkan adalah</p>
+  <div class="score" id="finalScore">0,00</div>
+  <p class="finish-note" id="finishIdentity"></p>
+  <button class="primary" onclick="window.location.reload()">Kembali ke Halaman Awal</button>
+ </div>
+</section>
+<script>
+const questions = [
+ {type:"single",stimulus:`Pesona Wisata Air Terjun Bongok
+Air Terjun Bongok berada di Tuban. Lokasinya berada di Dusun Kerokan. Dusun tersebut termasuk Desa Jetak. Desa Jetak berada di Kecamatan Montong. Air terjun ini dikelilingi hutan. Pepohonan tumbuh tinggi dan rindang. Suasananya terasa sejuk dan alami. Pemandangan alamnya tampak sangat indah. Tempat ini cocok untuk berlibur.
+Pengunjung juga dapat berwisata religi. Di utara air terjun terdapat makam. Makam itu bernama Mbah Singonegoro. Beliau merupakan senopati zaman Mataram Islam. Para pengikutnya juga dimakamkan di sana. Di selatan terdapat dua makam. Makam pertama milik Mbah Ki Joko Towo. Beliau merupakan menantu Mbah Singonegoro. Makam kedua milik Dewi Sumirah. Beliau merupakan putri Mbah Singonegoro.
+Kawasan ini memiliki beberapa daya tarik. Pengunjung dapat melihat kebun kopi. Pengunjung juga dapat menjelajahi Goa Amben. Ada pula pohon berusia ratusan tahun.
+Fasilitas wisata tersedia untuk pengunjung. Tempat ini memiliki area parkir luas. Tersedia gazebo untuk beristirahat. Tersedia pula tempat rapat atau paseban. Pengunjung dapat menggunakan fasilitas MCK. Pokdarwis siap memandu kegiatan wisata.
+Akses menuju lokasi tergolong mudah. Kendaraan roda dua dapat melewatinya. Kendaraan roda empat juga dapat masuk. Keindahan alam perlu kita jaga. Pengunjung harus menjaga kebersihan kawasan. Kita tidak boleh merusak pepohonan. Hormati juga tempat-tempat bersejarah.`,prompt:"Kosakata khusus bidang pariwisata dalam teks tersebut ditunjukkan oleh kelompok kata ....",options:["hutan, pepohonan, makam, dan kebun kopi.","gazebo, paseban, Pokdarwis, dan area parkir.","Dusun Kerokan, Desa Jetak, Tuban, dan Montong.","senopati, pengikut, menantu, dan putri."],answer:[1]},
+ {type:"multi",stimulus:`Pesona Wisata Air Terjun Bongok
+Air Terjun Bongok berada di Tuban. Lokasinya berada di Dusun Kerokan. Dusun tersebut termasuk Desa Jetak. Desa Jetak berada di Kecamatan Montong. Air terjun ini dikelilingi hutan. Pepohonan tumbuh tinggi dan rindang. Suasananya terasa sejuk dan alami. Pemandangan alamnya tampak sangat indah. Tempat ini cocok untuk berlibur.
+Pengunjung juga dapat berwisata religi. Di utara air terjun terdapat makam. Makam itu bernama Mbah Singonegoro. Beliau merupakan senopati zaman Mataram Islam. Para pengikutnya juga dimakamkan di sana. Di selatan terdapat dua makam. Makam pertama milik Mbah Ki Joko Towo. Beliau merupakan menantu Mbah Singonegoro. Makam kedua milik Dewi Sumirah. Beliau merupakan putri Mbah Singonegoro.
+Kawasan ini memiliki beberapa daya tarik. Pengunjung dapat melihat kebun kopi. Pengunjung juga dapat menjelajahi Goa Amben. Ada pula pohon berusia ratusan tahun.
+Fasilitas wisata tersedia untuk pengunjung. Tempat ini memiliki area parkir luas. Tersedia gazebo untuk beristirahat. Tersedia pula tempat rapat atau paseban. Pengunjung dapat menggunakan fasilitas MCK. Pokdarwis siap memandu kegiatan wisata.
+Akses menuju lokasi tergolong mudah. Kendaraan roda dua dapat melewatinya. Kendaraan roda empat juga dapat masuk. Keindahan alam perlu kita jaga. Pengunjung harus menjaga kebersihan kawasan. Kita tidak boleh merusak pepohonan. Hormati juga tempat-tempat bersejarah.`,prompt:"Berdasarkan paragraf ketiga, manakah informasi yang sesuai dengan isi teks?",instruction:"Pilihlah dua jawaban yang benar!",options:["Pengunjung dapat menikmati kebun kopi dan menjelajahi Goa Amben di kawasan wisata tersebut.","Kawasan wisata menyediakan gazebo, paseban, dan fasilitas MCK untuk memenuhi kebutuhan pengunjung.","Pengunjung dapat melihat makam Mbah Singonegoro dan menikmati pemandangan hutan yang rindang."],answer:[0,1]},
+ {type:"category",stimulus:`Pesona Wisata Air Terjun Bongok
+Air Terjun Bongok berada di Tuban. Lokasinya berada di Dusun Kerokan. Dusun tersebut termasuk Desa Jetak. Desa Jetak berada di Kecamatan Montong. Air terjun ini dikelilingi hutan. Pepohonan tumbuh tinggi dan rindang. Suasananya terasa sejuk dan alami. Pemandangan alamnya tampak sangat indah. Tempat ini cocok untuk berlibur.
+Pengunjung juga dapat berwisata religi. Di utara air terjun terdapat makam. Makam itu bernama Mbah Singonegoro. Beliau merupakan senopati zaman Mataram Islam. Para pengikutnya juga dimakamkan di sana. Di selatan terdapat dua makam. Makam pertama milik Mbah Ki Joko Towo. Beliau merupakan menantu Mbah Singonegoro. Makam kedua milik Dewi Sumirah. Beliau merupakan putri Mbah Singonegoro.
+Kawasan ini memiliki beberapa daya tarik. Pengunjung dapat melihat kebun kopi. Pengunjung juga dapat menjelajahi Goa Amben. Ada pula pohon berusia ratusan tahun.
+Fasilitas wisata tersedia untuk pengunjung. Tempat ini memiliki area parkir luas. Tersedia gazebo untuk beristirahat. Tersedia pula tempat rapat atau paseban. Pengunjung dapat menggunakan fasilitas MCK. Pokdarwis siap memandu kegiatan wisata.
+Akses menuju lokasi tergolong mudah. Kendaraan roda dua dapat melewatinya. Kendaraan roda empat juga dapat masuk. Keindahan alam perlu kita jaga. Pengunjung harus menjaga kebersihan kawasan. Kita tidak boleh merusak pepohonan. Hormati juga tempat-tempat bersejarah.`,prompt:"Berdasarkan keseluruhan isi teks, Air Terjun Bongok memiliki keindahan alam, daya tarik wisata, dan peninggalan sejarah yang perlu dijaga. Kesimpulan amanat yang tepat berdasarkan teks tersebut ditunjukkan oleh pernyataan berikut. Tentukan Benar atau Salah pada setiap pernyataan!",statements:["Pengunjung harus menjaga kebersihan dan kelestarian lingkungan wisata agar keindahan alam tetap terpelihara.","Pengunjung sebaiknya merusak pepohonan demi memperluas tempat wisata dan menambah kenyamanan selama berlibur.","Pengunjung perlu menghormati tempat bersejarah sebagai bentuk kepedulian terhadap peninggalan masa lalu."],answer:[true,false,true]},
+ {type:"single",stimulus:`Setiap Jumat, siswa SD Harapan Bangsa melaksanakan kegiatan Jumat Bersih. Mereka membersihkan ruang kelas, halaman sekolah, dan taman. Beberapa siswa menyapu lantai. Siswa lainnya menyiram tanaman dan mengumpulkan sampah. Guru mengawasi kegiatan tersebut. Lingkungan sekolah menjadi bersih dan nyaman.`,prompt:"Kegiatan yang dilaksanakan siswa setiap Jumat adalah ....",options:["melaksanakan kegiatan olahraga bersama.","membersihkan lingkungan sekolah bersama.","mengadakan perlombaan antarkelas.","mengunjungi tempat wisata bersama."],answer:[1]},
+ {type:"multi",stimulus:`Cara Membuat Jus Mangga
+Siapkan dua buah mangga matang.
+Kupas mangga hingga bersih.
+Potong mangga menjadi bagian kecil.
+Masukkan potongan mangga ke blender.
+Tambahkan air dan sedikit gula.
+Blender hingga halus.
+Tuangkan jus ke dalam gelas.`,prompt:"Pernyataan yang tepat berdasarkan teks prosedur tersebut adalah ....",instruction:"Pilihlah dua jawaban yang benar!",options:["Teks memberikan petunjuk membuat minuman jus mangga.","Mangga harus dipotong sebelum dimasukkan ke blender.","Jus mangga harus direbus sebelum disajikan."],answer:[0,1]},
+ {type:"category",stimulus:`Program Bank Sampah Sekolah
+SD Tunas Bangsa memiliki program bank sampah. Program tersebut dilaksanakan setiap hari Sabtu. Siswa membawa sampah plastik dari rumah. Sampah kemudian dipilah berdasarkan jenisnya. Botol plastik dikumpulkan dalam karung khusus. Kertas bekas disimpan dalam kotak berbeda. Petugas bank sampah menimbang seluruh sampah. Hasil penjualan sampah digunakan untuk membeli tanaman. Tanaman tersebut ditanam di halaman sekolah. Program ini mengajarkan siswa menjaga lingkungan.`,prompt:"Berdasarkan informasi dalam teks tersebut, tentukan Benar atau Salah pada setiap pernyataan berikut!",statements:["Program bank sampah dilaksanakan setiap hari Sabtu dengan melibatkan siswa sekolah.","Botol plastik dan kertas bekas dikumpulkan dalam tempat penyimpanan yang sama.","Hasil penjualan sampah digunakan untuk membeli tanaman penghijauan sekolah."],answer:[true,false,true]},
+ {type:"single",stimulus:`Perpustakaan sekolah menjadi tempat belajar yang menyenangkan. Siswa dapat membaca berbagai jenis buku. Mereka juga dapat mencari informasi untuk mengerjakan tugas. Suasana perpustakaan dibuat nyaman dan tenang. Petugas perpustakaan membantu siswa menemukan buku.`,prompt:"Kalimat yang menjadi gagasan pendukung paragraf tersebut adalah ....",options:["Perpustakaan sekolah menjadi tempat belajar menyenangkan.","Membaca buku merupakan kegiatan yang bermanfaat.","Siswa dapat mencari informasi untuk mengerjakan tugas.","Semua siswa harus memiliki perpustakaan pribadi."],answer:[2]},
+ {type:"category",stimulus:`Sampah plastik yang dibuang ke sungai dapat menyumbat aliran air. Ketika hujan deras turun, air sungai sulit mengalir dengan lancar. Akibatnya, air meluap ke permukiman warga. Beberapa rumah mengalami genangan. Warga kemudian membersihkan sampah di sekitar sungai. Mereka juga mengajak masyarakat membuang sampah pada tempatnya.`,prompt:"Berdasarkan hubungan sebab-akibat dalam teks tersebut, tentukan Benar atau Salah pada setiap pernyataan berikut!",statements:["Sampah plastik yang menyumbat sungai dapat meningkatkan risiko terjadinya banjir.","Air sungai meluap karena seluruh warga membersihkan sampah di sekitar sungai.","Kebiasaan membuang sampah pada tempatnya dapat membantu mencegah pencemaran sungai."],answer:[true,false,true]},
+ {type:"multi",stimulus:`Rani dikenal sebagai anak yang ringan tangan. Ia selalu membantu guru dan teman-temannya ketika diperlukan.`,prompt:"Makna ungkapan ringan tangan pada kalimat tersebut adalah ....",instruction:"Pilihlah dua jawaban yang benar!",options:["suka membantu orang lain.","mudah memberikan pertolongan.","sering memukul orang lain."],answer:[0,1]},
+ {type:"single",stimulus:`Lebah merupakan serangga yang memiliki banyak manfaat. Lebah membantu penyerbukan bunga. Proses tersebut membantu tumbuhan menghasilkan buah dan biji. Lebah juga menghasilkan madu yang bermanfaat bagi manusia. Oleh karena itu, keberadaan lebah perlu dijaga.`,prompt:"Ide pokok paragraf tersebut adalah ....",options:["lebah menghasilkan madu untuk manusia.","lebah membantu penyerbukan bunga.","lebah memiliki banyak manfaat bagi kehidupan.","lebah merupakan serangga yang hidup berkelompok."],answer:[2]}
+];
+let current=0, answers=questions.map(q=>q.type==="category"?[null,null,null]:[]), doubts=questions.map(()=>false), student={}, seconds=3600, interval=null, finished=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+$("loginForm").addEventListener("submit",e=>{e.preventDefault();if($("token").value.trim().toUpperCase()!=="VE3BYD"){$("loginError").style.display="block";return}$("loginError").style.display="none";student={name:$("studentName").value.trim(),nisn:$("nisn").value.trim()};$("identitySummary").innerHTML=`<b>Nama:</b> ${escapeHTML(student.name)}<br><b>NISN:</b> ${escapeHTML(student.nisn)}`;show("instructions")});
+$("startExam").onclick=()=>{show("exam");render();startTimer()};
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderNav(){let p=$("numberPanel");p.innerHTML="";questions.forEach((q,i)=>{let b=document.createElement("button");b.className="num";b.textContent=i+1;if(isAnswered(i))b.classList.add("answered");if(doubts[i])b.classList.add("doubt");if(i===current)b.classList.add("current");b.onclick=()=>{current=i;render()};p.appendChild(b)})}
+function isAnswered(i){let a=answers[i];return questions[i].type==="category"?a.every(v=>v!==null):a.length>0}
+function render(){
+ const q=questions[current],card=$("questionCard");$("progressText").textContent=`Soal ${current+1} dari ${questions.length}`;$("finishBtn").style.display=current===questions.length-1?"inline-block":"none";$("doubtBtn").textContent=doubts[current]?"Hapus Ragu-ragu":"Ragu-ragu";
+ let typeLabel=q.type==="single"?"Pilihan Ganda":q.type==="multi"?"Pilihan Ganda Kompleks (MCMA)":"Kategori Benar–Salah";
+ let source=q.stimulus.includes("Air Terjun Bongok")?'<div class="source">Sumber stimulus: Dokumen soal simulasi TKA kelas 6.</div>':"";
+ let html=`<div class="q-meta">Soal ${current+1} · ${typeLabel}</div><div class="stimulus">${escapeHTML(q.stimulus)}</div>${source}<div class="prompt">${escapeHTML(q.prompt)}</div>${q.instruction?`<div class="instruction">${escapeHTML(q.instruction)}</div>`:""}`;
+ if(q.type==="single"||q.type==="multi"){
+  html+=`<div class="options ${q.type}">`+q.options.map((o,i)=>{let sel=answers[current].includes(i);return `<label class="option ${sel?"selected":""}"><input type="${q.type==="single"?"radio":"checkbox"}" name="q${current}" ${sel?"checked":""}><span class="choice-mark">${q.type==="single"?String.fromCharCode(65+i):""}</span><span class="option-text">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</span></label>`}).join("")+"</div>";
+ }else{
+  html+=`<table class="category-table"><thead><tr><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr></thead><tbody>`+q.statements.map((s,i)=>`<tr><td>${i+1}. ${escapeHTML(s)}</td><td><input aria-label="Pernyataan ${i+1} benar" type="radio" name="cat${i}" value="true" ${answers[current][i]===true?"checked":""}></td><td><input aria-label="Pernyataan ${i+1} salah" type="radio" name="cat${i}" value="false" ${answers[current][i]===false?"checked":""}></td></tr>`).join("")+"</tbody></table>";
+ }
+ card.innerHTML=html;
+ if(q.type==="single"||q.type==="multi"){
+  card.querySelectorAll(".option").forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();if(q.type==="single")answers[current]=[i];else{let a=answers[current];answers[current]=a.includes(i)?a.filter(x=>x!==i):[...a,i]}render()}));
+ }else{
+  card.querySelectorAll("input[type=radio]").forEach(inp=>inp.addEventListener("change",()=>{let row=Number(inp.name.replace("cat",""));answers[current][row]=inp.value==="true";render()}));
+ }
+ renderNav();
+}
+$("skipBtn").onclick=()=>{if(current<questions.length-1){current++;render()}else alert("Ini adalah soal terakhir. Tekan Selesai untuk mengakhiri ujian.")};
+$("doubtBtn").onclick=()=>{doubts[current]=!doubts[current];render()};
+$("finishBtn").onclick=()=>{if(!confirm("Apakah Anda yakin ingin menyelesaikan ujian? Jawaban yang sudah dipilih akan dinilai."))return;finishExam()};
+function startTimer(){interval=setInterval(()=>{seconds--;let m=Math.floor(seconds/60),s=seconds%60;$("timer").textContent=`Sisa waktu ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;if(seconds<=0){clearInterval(interval);finishExam(true)}},1000)}
+function finishExam(timeUp=false){if(finished)return;finished=true;if(interval)clearInterval(interval);let correct=0;questions.forEach((q,i)=>{let a=answers[i],ok=false;if(q.type==="category"){ok=a.every((v,j)=>v===q.answer[j])}else{let sortedA=[...a].sort((x,y)=>x-y),sortedK=[...q.answer].sort((x,y)=>x-y);ok=sortedA.length===sortedK.length&&sortedA.every((v,j)=>v===sortedK[j])}if(ok)correct++});let score=(correct*100/10).toFixed(2).replace(".",",");$("finalScore").textContent=score;$("finishIdentity").textContent=`Nama: ${student.name} · NISN: ${student.nisn}${timeUp?" · Waktu pengerjaan telah habis.":""}`;show("finish")}
+</script>
+</body>
+</html>
